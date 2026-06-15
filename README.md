@@ -9,6 +9,12 @@
 > education utility for the Canadian Academy summer AI course. It calls a
 > **paid** cloud API (Gemini Image) — each generation costs a small amount.
 
+<p align="center">
+  <img src="examples/demo-robot-mascot.png" width="320" alt="Example output: a friendly robot mascot waving">
+  <br>
+  <em>Generated from vibe-local chat — prompt: "a friendly round robot mascot waving hello, flat vector illustration, simple, plain white background" (flash, 1:1, 1K)</em>
+</p>
+
 ---
 
 ## 日本語
@@ -183,6 +189,34 @@ rm -rf ~/.local/lib/vibe-local-image
 
 ---
 
+## Examples / 例
+
+Just talk to vibe-local in plain language — it picks the arguments for you.
+
+| You say in chat | What the agent calls |
+|---|---|
+| 「夜のラーメン屋を水彩風で、16:9 で描いて」 | `generate_image(prompt="a cozy ramen shop on a rainy night, neon signs, watercolor", aspect_ratio="16:9")` |
+| "a stoic robot barista on Mars, cinematic, 3D" | `generate_image(prompt="...", model="pro", resolution="4K")` |
+| 「猫を4枚、いろんなポーズで」 | `generate_image(prompt="a cat in various poses", count=4)` |
+| "make a clean logo with the text BONSAI, flat" | `generate_image(prompt="...", model="pro")`  *(Pro is best at text in images)* |
+| 「./me.png の背景を夕焼けの海に変えて」 | `generate_image(prompt="change the background to a sunset beach, keep the subject", reference_images=["./me.png"])` |
+
+Prompt tips (Nano Banana is a *thinking* image model — one clear sentence beats tag soup):
+
+- Say **who / where / what light / what art style** in one sentence.
+- For negatives, write **`Avoid: ...`** inside the prompt (there is no separate negative field).
+- Use **flash + 1K/2K** for drafts; switch to **pro + 4K** only for finals (it costs more).
+- **reference_images** = edit / compose existing pictures (img2img). No mask needed — just describe the change.
+
+### Rules to teach (image-gen responsibility)
+
+- No real people's **faces or names** (portrait rights).
+- Don't recreate existing **copyrighted characters**.
+- No deepfakes; don't pass AI images off as hand-drawn.
+- When sharing, credit *"Generated with Nano Banana (Gemini)"*. Outputs carry Google's **SynthID** watermark.
+
+---
+
 ## How it works
 
 ```
@@ -196,6 +230,17 @@ vibe-local (unchanged)
 MCP tools are automatically placed in vibe-local's **ASK** permission tier, so
 each generation requires explicit confirmation — your safeguard against
 runaway API spend.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `GEMINI_API_KEY is not set` | `export GEMINI_API_KEY="..."` then open a **new** terminal — or re-run the installer with the key exported to bake it into `mcp.json` |
+| Tool never appears in vibe-local | Fully quit and relaunch vibe-local; it reads `mcp.json` only at startup. Run vibe-local with `--debug` to see `MCP 'nanobanana': N tools registered` |
+| `google-genai not installed` | `python3 -m pip install --user google-genai` (the same `python3` vibe-local launches) |
+| "no image (safety block)" | Rephrase the prompt; avoid real faces / copyrighted characters |
+| Costs adding up | Stay on `flash` at `1K`/`2K`; reserve `pro` + `4K` for finals |
+| MCP server failed to start | Check `python3 nanobanana_mcp.py` runs; confirm the path in `mcp.json` is correct |
 
 ## License
 
